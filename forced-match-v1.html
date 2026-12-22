@@ -188,7 +188,7 @@ $('generate').onclick=()=>{
  const points=items=>'<div class="points" '+attrs+'>'+items.map(x=>'<div><strong>'+x.title+'</strong><p>'+x.detail+'</p></div>').join('')+'</div>'
  const cards=people.map(p=>{
   const r=output.match.rationales.find(x=>x.specialist_id===p.matchId)
-  return '<article><div class="line"><div><span class="num">'+p.slot+'</span><strong>'+p.name+'</strong></div><span class="badge">'+(selected.includes(p.i)?'Manual':'AI choice')+'</span></div><h3>Shortlist card</h3><ul '+attrs+'>'+r.card_bullets.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Specialist profile</h3>'+points(r.points)+'</article>'
+  return '<article><div><span class="num">'+p.slot+'</span><strong>'+p.name+'</strong></div><h3>Shortlist card</h3><ul '+attrs+'>'+r.card_bullets.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Specialist profile</h3>'+points(r.points)+'</article>'
  }).join('')
  out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>Discipline rationale · '+disciplines[d]+'</b>'+points(output.discipline.points)+'</article>'+cards:'<p>No specialists meet both preferences. Choose a specialist manually or choose another discipline.</p>')
  if(snapshot)$('export').onclick=download
