@@ -1,13 +1,20 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forced match · Numuw Admin demo</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#173447;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#163447;color:white}main,nav{width:min(850px,94%);margin:auto}nav,.row,.line,.person{display:flex;align-items:center;gap:12px}nav{height:56px}nav strong{font: bold 23px Avenir,sans-serif;letter-spacing:-1px}nav span{border-left:1px solid #708490;padding-left:14px;font-size:14px}nav small{margin-left:auto;color:#a4ecda}h1{font:700 30px/1.2 Avenir,sans-serif;letter-spacing:-.8px;margin:24px 0 4px}h2{font-size:18px;margin:0}p{margin:5px 0}small,.muted,dt{color:#506879;font-size:13px}section,dialog{border:1px solid #d7e2e6;border-radius:13px;background:white;padding:20px 24px;margin:16px 0;box-shadow:0 2px 4px #15374706}main{padding-bottom:60px}button,input,select{font:inherit;color:inherit}button,select,input[type=checkbox]{cursor:pointer}button,select,input[type=text]{border:1px solid #b5c9cf;border-radius:7px;background:white;padding:9px 14px;font-weight:550}button:hover{background:#edf8f6}button.primary{background:#00766c;border-color:#00766c;color:white}button.primary:hover{background:#005b53}button:disabled{opacity:.5;cursor:default}button.link{padding:0;border:0;color:#006b66;background:none;text-align:left;text-decoration:underline;text-decoration-color:#8ec7c2;text-underline-offset:3px}button.link:hover{text-decoration-color:currentColor}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #46b8ac;outline-offset:2px}.row{flex-wrap:wrap}.line{justify-content:space-between;flex-wrap:wrap}.search{flex:1;display:flex;gap:8px;min-width:235px}.search input{width:80px;flex:1;font-variant-numeric:tabular-nums}.samples{gap:10px;font-size:13px}label.title{display:block;font-weight:650;margin-bottom:8px}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin:18px 0 0;padding:16px 0 0;border-top:1px solid #dfebef}dd{margin:3px 0 0;font-weight:550}dt{font-size:13px}.original{margin:16px 0 0;padding:12px 15px;background:#f1f6f8;border-radius:8px;font-size:14px}.original b{margin-right:10px}.original div{margin-top:4px}select{width:100%;font-weight:450;margin-bottom:18px}#list{margin:12px 0 16px}.person{padding:11px 4px;border-top:1px solid #e0e9ee;flex-wrap:wrap;gap:6px 10px}.person:has(:checked){background:#eefaf7}.person label{margin-left:auto;display:flex;align-items:center;gap:7px;cursor:pointer;padding:3px 6px;font-size:14px}input[type=checkbox]{width:18px;height:18px;accent-color:#00766c;margin:0}.warn{color:#8a4704;background:#fff3db;padding:7px 10px;border-radius:5px;font-size:14px;flex-basis:100%}.badge{color:#00665d;background:#def5ef;border-radius:6px;font-size:12px;padding:4px 8px}#results{border-top:4px solid #008679;scroll-margin:16px}article{border-top:1px solid #d7e2e6;margin-top:16px;padding-top:14px}article p{margin-top:9px}article p[dir=rtl]{font:18px/1.7 Tahoma,sans-serif}.num{font-weight:700;color:#00766c;margin-right:10px}dialog{margin:auto;width:min(390px,95%);color:inherit}dialog::backdrop{background:#12364566}#error{color:#a4321e}.foot{border-top:1px solid #d7e2e6;padding-top:16px}.foot button{min-width:150px} [hidden]{display:none!important}
-@media(max-width:650px){section{padding:16px}dl{grid-template-columns:1fr 1fr}.samples{width:100%}.person small{order:2;width:100%}.foot button{width:100%}nav span{font-size:12px}h1{font-size:26px}.person{font-size:14px}.warn{order:3}}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#173447;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#163447;color:white}main,nav{width:min(850px,94%);margin:auto}nav,.row,.line{display:flex;align-items:center;gap:12px}nav{height:56px}nav strong{font: bold 23px Avenir,sans-serif;letter-spacing:-1px}nav span{border-left:1px solid #708490;padding-left:14px;font-size:14px}nav small{margin-left:auto;color:#a4ecda}h1{font:700 30px/1.2 Avenir,sans-serif;letter-spacing:-.8px;margin:24px 0 4px}h2{font-size:18px;margin:0}p{margin:5px 0}small,.muted,dt{color:#506879;font-size:13px}section,dialog{border:1px solid #d7e2e6;border-radius:13px;background:white;padding:20px 24px;margin:16px 0;box-shadow:0 2px 4px #15374706}main{padding-bottom:60px}button,input,select{font:inherit;color:inherit}button,select,input[type=radio]{cursor:pointer}button,select,input[type=text]{border:1px solid #b5c9cf;border-radius:7px;background:white;padding:9px 14px;font-weight:550}button:hover{background:#edf8f6}button.primary{background:#00766c;border-color:#00766c;color:white}button.primary:hover{background:#005b53}button:disabled{opacity:.5;cursor:default}button.link{padding:0;border:0;color:#006b66;background:none;text-align:left;text-decoration:underline;text-decoration-color:#8ec7c2;text-underline-offset:3px}button.link:hover{text-decoration-color:currentColor}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #46b8ac;outline-offset:2px}.row{flex-wrap:wrap}.line{justify-content:space-between;flex-wrap:wrap}.search{flex:1;display:flex;gap:8px;min-width:235px}.search input{width:80px;flex:1;font-variant-numeric:tabular-nums}.samples{gap:10px;font-size:13px}label.title{display:block;font-weight:650;margin-bottom:8px}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin:18px 0 0;padding:16px 0 0;border-top:1px solid #dfebef}dd{margin:3px 0 0;font-weight:550}dt{font-size:13px}.original{margin:16px 0 0;padding:12px 15px;background:#f1f6f8;border-radius:8px;font-size:14px}.original b{margin-right:10px}.original div{margin-top:4px}select{width:100%;font-weight:450;margin-bottom:18px}#list{margin:12px 0 16px}.warn{color:#8a4704;background:#fff3db;padding:7px 10px;border-radius:5px;font-size:14px;flex-basis:100%}.badge{color:#00665d;background:#def5ef;border-radius:6px;font-size:12px;padding:4px 8px}#results{border-top:4px solid #008679;scroll-margin:16px}article{border-top:1px solid #d7e2e6;margin-top:16px;padding-top:14px}article p{margin-top:9px}article p[dir=rtl]{font:18px/1.7 Tahoma,sans-serif}.num{font-weight:700;color:#00766c;margin-right:10px}dialog{margin:auto;width:min(390px,95%);color:inherit}dialog::backdrop{background:#12364566}#error{color:#a4321e}.foot{border-top:1px solid #d7e2e6;padding-top:16px}.foot button{min-width:150px} [hidden]{display:none!important}
+@media(max-width:650px){section{padding:16px}dl{grid-template-columns:1fr 1fr}.samples{width:100%}.foot button{width:100%}nav span{font-size:12px}h1{font-size:26px}.warn{order:3}}
+ .slot{border-top:1px solid #d7e2e6;padding:13px 0;display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:10px}
+.mode{display:inline-flex;background:#eef3f5;border-radius:8px;padding:3px;justify-self:start}
+.mode label{cursor:pointer;position:relative;border-radius:6px;padding:7px 14px;font-size:14px;font-weight:550;color:#425d6b}
+.mode label:has(:checked){background:white;box-shadow:0 1px 4px #12364526;color:#00665d}
+.mode input{accent-color:#00766c;vertical-align:-1px;margin:0 5px 0 0}
+.slot select,.slot .warn,.slot .info{grid-column:2;margin:0;min-width:0}
+@media(max-width:590px){.slot{display:flex;align-items:stretch;flex-direction:column}.mode label{flex:auto;padding:7px 4px;text-align:center;font-size:13px}.slot .warn{flex-basis:auto}}
 </style>
 <header><nav><svg width="29" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#7fe2c6" d="M14 27Q-1 26 1 10Q16 10 14 27M16 21Q14 4 29 3Q31 19 16 21"/></svg><strong>numuw</strong><span>Clinical Admin</span><small>Demo · Fictional data</small></nav></header>
 <main><h1>Forced match</h1><p class="muted">Preview a new match without changing the family's current match.</p>
 <section><form id="lookup"><label class="title" for="id">Agent session ID</label><div class="row"><div class="search"><input type="text" inputmode="numeric" id="id" placeholder="Enter intake ID" autocomplete="off"><button>Load intake</button></div><div class="row samples"><small>Try</small><button type="button" class="link" onclick="loadCase('9001')">9001 · Arabic</button><button type="button" class="link" onclick="loadCase('9002')">9002 · English</button><button type="button" class="link" onclick="loadCase('9003')">9003 · Arabic</button></div></div></form><div id="error" role="alert"></div><div id="details"></div></section>
 <section id="setup" hidden><label for="discipline" class="title">Match discipline</label><select id="discipline"><option value="">Choose a discipline</option></select>
-<div id="picker" hidden><div class="line"><b>Force include specialists <small>· Optional</small></b><span class="badge" id="count"></span></div><small>Only active specialists are shown. Ranking fills the remaining places using the family's preferences.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
+<div id="picker" hidden><div class="line"><b>Specialists</b><span class="badge" id="count"></span></div><small>AI uses the family’s preferences. Choose manually to reserve a specific place.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
 <section hidden id="results" tabindex="-1"></section>
 <dialog id="profile"><div class="line"><h2 id="who"></h2><button onclick="$('profile').close()">Close</button></div><p id="bio"></p></dialog>
 </main>
@@ -43,29 +50,65 @@ function conflicts(p){let r=[];if(p.language!=='Both'&&p.language!==c[3]&&c[3]!=
 function pool(){return roster.filter(p=>p.active===true && p.d===d)}
 function matches(){
  const active=pool()
- const forced=selected.map(i=>active.find(p=>p.i===i)).filter(Boolean)
  const ranked=active.filter(p=>!selected.includes(p.i)&&!conflicts(p).length)
- return [...forced,...ranked].slice(0,3)
+ return selected.map((id,index)=>{
+  const person=id===null?ranked.shift():active.find(p=>p.i===id)
+  return person && {...person,slot:index+1}
+ }).filter(Boolean)
 }
 $('discipline').onchange=function(){
- clearOutput();selected=[];$('picker').hidden=this.value==='';if(this.value==='')return;d=+this.value
- $('list').innerHTML=pool().map(p=>'<div class="person">'+specialist(p)+'<small>'+p.gender+' · '+language(p)+'</small><label><input type="checkbox" aria-label="Include '+p.name+'" value="'+p.i+'">Include</label><div hidden class="warn" role="alert"></div></div>').join('')
+ clearOutput();selected=[null,null,null];$('list').replaceChildren()
+ $('picker').hidden=this.value==='';if(this.value==='')return;d=+this.value
+ for(const n of [1,2,3]){
+  const row=document.createElement('div')
+  row.className='slot'
+  row.innerHTML='<b id="title'+n+'">Specialist '+n+'</b><div class="mode" role="radiogroup" aria-labelledby="title'+n+'"><label><input type="radio" name="slot'+n+'" value="auto" checked>AI chooses</label><label><input type="radio" name="slot'+n+'" value="manual">Choose manually</label></div><select hidden aria-label="Specialist '+n+' name"><option value="">Select an active specialist</option></select><small hidden class="info"></small><div hidden class="warn" role="alert"></div>'
+  const menu=row.querySelector('select')
+  row.onchange=e=>{
+   clearOutput()
+   if(e.target!==menu){
+    menu.hidden=e.target.value==='auto'
+    menu.value=''
+   }
+   selected[n-1]=menu.hidden?null:menu.value===''?-1:Number(menu.value)
+   refresh()
+  }
+  $('list').append(row)
+ }
  refresh()
 }
-$('list').onchange=e=>{let i=+e.target.value;selected=e.target.checked?[...selected,i]:selected.filter(n=>n!==i);clearOutput();refresh()}
 function refresh(){
- $('count').textContent=selected.length+' of 3 selected'
- document.querySelectorAll('#list input').forEach(el=>{let p=roster[+el.value],warn=el.closest('.person').lastElementChild,r=conflicts(p);el.disabled=!el.checked&&selected.length===3;warn.hidden=!el.checked||!r.length;warn.textContent=warn.hidden?'':p.name+' conflicts with preferred '+r.join(' and ')+'. You can still include this specialist.'})
- let n=matches().length-selected.length
- $('summary').textContent=selected.length+' selected + '+n+' ranked · '+c[2]+' rationales'
+ const active=pool()
+ document.querySelectorAll('.slot').forEach((row,index)=>{
+  const menu=row.querySelector('select'),warn=row.querySelector('.warn'),info=row.querySelector('.info')
+  const id=selected[index],p=active.find(item=>item.i===id)
+  if(!menu.hidden){
+   menu.length=1
+   for(const candidate of active){
+    if(candidate.i===id||!selected.includes(candidate.i))menu.add(new Option(candidate.name+' · '+candidate.gender+' · '+language(candidate),candidate.i))
+   }
+   menu.value=p?String(id):''
+  }
+  info.hidden=!p;info.innerHTML=p?specialist(p):''
+  const r=p?conflicts(p):[]
+  warn.hidden=!r.length
+  warn.textContent=r.length?p.name+' conflicts with preferred '+r.join(' and ')+'. You can still include this specialist.':''
+ })
+ const manual=selected.filter(id=>id!==null)
+ const pending=manual.some(id=>!active.some(p=>p.i===id))
+ $('generate').disabled=pending
+ $('count').textContent=(3-manual.length)+' AI · '+manual.length+' manual'
+ $('summary').textContent=pending?'Select a specialist for each manual slot.':c[2]+' rationales · Preview only'
 }
 $('generate').onclick=()=>{
+ refresh()
+ if($('generate').disabled){clearOutput();return}
  const ar=c[2]==='Arabic', concern=c[7], people=matches(), out=$('results')
  const why=ar?['يساعد تحليل السلوك على فهم المواقف التي يصعب فيها على طفلك ','يركّز علم النفس الإكلينيكي على المشاعر التي قد تجعل من الصعب على طفلك ','يساعد علاج النطق واللغة طفلك على تطوير مهارات التواصل اللازمة من أجل '][d]+concern+'.':['Behaviour analysis can identify what makes it harder for your child to practise ','Clinical psychology can help your child build confidence in ','Speech and language therapy can help your child find the words for '][d]+concern+'.'
  const rationale=p=>ar?'الخبرة في '+p.ar+' تساعد على دعم طفلك في '+concern+'.':'Experience in '+p.skill+' can support your child in '+concern+'.'
  snapshot=people.length?[[ 'AI intake ID',key],['Discipline',disciplines[d]],['Discipline rationale',why],[],['Specialist name','User ID','Match rationale'],...people.map(p=>[names[p.i],String(6201+p.i),rationale(p)])]:null
  const para=s=>'<p lang="'+(ar?'ar':'en')+'" dir="'+(ar?'rtl':'ltr')+'">'+s+'</p>'
- out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>'+disciplines[d]+'</b>'+para(why)+'</article>'+people.map((p,i)=>'<article><div class="line"><div><span class="num">'+(i+1)+'</span>'+specialist(p)+'</div><span class="badge">'+(selected.includes(p.i)?'Manually included':'Ranked')+'</span></div>'+para(rationale(p))+'</article>').join(''):'<p>No specialists meet both preferences. Include a specialist manually or choose another discipline.</p>')
+ out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>'+disciplines[d]+'</b>'+para(why)+'</article>'+people.map((p,i)=>'<article><div class="line"><div><span class="num">'+p.slot+'</span>'+specialist(p)+'</div><span class="badge">'+(selected.includes(p.i)?'Manual':'AI choice')+'</span></div>'+para(rationale(p))+'</article>').join(''):'<p>No specialists meet both preferences. Choose a specialist manually or choose another discipline.</p>')
  if(snapshot)$('export').onclick=download
  out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({block:'nearest'})
 }
