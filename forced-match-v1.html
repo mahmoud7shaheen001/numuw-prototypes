@@ -10,12 +10,13 @@
 .slot select,.slot .warn,.slot .info{grid-column:2;margin:0;min-width:0}
 @media(max-width:590px){.slot{display:flex;align-items:stretch;flex-direction:column}.mode label{flex:auto;padding:7px 4px;text-align:center;font-size:13px}.slot .warn{flex-basis:auto}}
 #results h3{font-size:14px;color:#00665d;margin:18px 0 6px}#results ul{padding:12px 16px;padding-inline-start:34px;background:#f2f8f7;border-radius:8px;margin:6px 0}#results li::marker{color:#00766c}#results [lang=ar]{font:17px/1.7 Tahoma,Arial,sans-serif}.points>div{margin-top:12px;border-inline-start:3px solid #c6e6df;padding-inline-start:13px}.points p{margin:2px 0;color:#385568}#results article{margin-top:22px;padding-top:20px}
+.warn ul{padding-inline-start:19px;margin:5px 0}.warn li+li{margin-top:4px}
 </style>
 <header><nav><svg width="29" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#7fe2c6" d="M14 27Q-1 26 1 10Q16 10 14 27M16 21Q14 4 29 3Q31 19 16 21"/></svg><strong>numuw</strong><span>Clinical Admin</span><small>Demo · Fictional data</small></nav></header>
 <main><h1>Forced match</h1><p class="muted">Preview a new match without changing the family's current match.</p>
 <section><form id="lookup"><label class="title" for="id">Agent session ID</label><div class="row"><div class="search"><input type="text" inputmode="numeric" id="id" placeholder="Enter intake ID" autocomplete="off"><button>Load intake</button></div><div class="row samples"><small>Try</small><button type="button" class="link" onclick="loadCase('9001')">9001 · Arabic</button><button type="button" class="link" onclick="loadCase('9002')">9002 · English</button><button type="button" class="link" onclick="loadCase('9003')">9003 · Arabic</button></div></div></form><div id="error" role="alert"></div><div id="details"></div></section>
 <section id="setup" hidden><label for="discipline" class="title">Match discipline</label><select id="discipline"><option value="">Choose a discipline</option></select>
-<div id="picker" hidden><div class="line"><b>Specialists</b><span class="badge" id="count"></span></div><small>AI uses the family’s preferences. Choose manually to reserve a specific place.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
+<div id="picker" hidden><div class="line"><b>Specialists</b><span class="badge" id="count"></span></div><small>AI checks age group, discovery availability, language and gender. A manual choice overrides these checks for that slot only.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
 <section hidden id="results" tabindex="-1"></section>
 <dialog id="profile"><div class="line"><h2 id="who"></h2><button onclick="$('profile').close()">Close</button></div><p id="bio"></p></dialog>
 </main>
@@ -29,6 +30,15 @@ const cases={
 const names=['Rana Amin','Dina Sami','Yazan Nour','Oliver Gray','Salma Adel','Mona Zaid','Sami Jalal','Nina Wells','Aya Omar','Farah Nabil','Evan Reed','Fadi Tarek']
 const activeIds=new Set([6201,6202,6203,6205,6206,6207,6208,6209,6210,6212])
 const roster=names.map((n,i)=>({i,matchId:String(501+i),userId:String(6201+i),active:activeIds.has(6201+i),name:n+' ('+(6201+i)+')',d:Math.floor(i/4),gender:[2,3,6,10,11].includes(i)?'Male':'Female',language:['Both','Arabic','Arabic','English','Both','Arabic','English','English','Arabic','Both','English','Both'][i],skill:['visual routines','positive reinforcement','parent coaching','everyday behaviour strategies','emotional regulation','play-based support','social confidence','coping skills','functional communication','language development','social communication','expressive language'][i],ar:['الروتين المصوّر','التعزيز الإيجابي','تدريب الوالدين','استراتيجيات السلوك اليومي','تنظيم المشاعر','الدعم باللعب','الثقة في المواقف الاجتماعية','مهارات التكيّف','التواصل الوظيفي','تنمية اللغة','التواصل الاجتماعي','اللغة التعبيرية'][i]}))
+// Fictional age-band competencies and days to the next discovery slot.
+const ageByIntake={9001:4,9002:9,9003:2}
+const demoWindowDays=14
+const demoBands=['0–3','3–5','6–12']
+const bandByIntake={9001:'3–5',9002:'6–12',9003:'0–3'}
+roster.forEach(p=>{
+ p.bands=({1:['3–5'],2:['0–3','6–12'],5:['0–3','3–5'],6:['6–12'],8:['0–3','3–5']})[p.i]||demoBands
+ p.nextDays=[14,3,7,2,5,8,21,4,null,6,3,9][p.i]
+})
 let c,key,d,selected=[],snapshot
 const link=(name,desc)=>'<button class="link" type="button" onclick="show(this,\''+desc+'\')">'+name+'</button>'
 function show(btn,desc){$('who').textContent=btn.textContent;$('bio').textContent=desc+' · Sample record';$('profile').showModal()}
@@ -42,12 +52,19 @@ function loadCase(id){
  reset();$('id').value=id
  if(!Object.hasOwn(cases,id)){$('error').textContent='Intake not found. Choose one of the three sample IDs.';return}
  key=id;c=cases[id]
- $('details').innerHTML='<dl>'+['Parent','Child','Intake language','Specialist language','Specialist gender','Original discipline'].map((s,i)=>'<div><dt>'+s+'</dt><dd>'+[link(c[0],'Parent of '+c[1]),link(c[1],'Child of '+c[0]),c[2],c[3],c[4],disciplines[c[5]]][i]+'</dd></div>').join('')+'</dl><div class="original"><b>Original match</b><div>'+c[6].map(i=>specialist(roster[i])).join(' &nbsp; · &nbsp; ')+'</div></div>'
+ $('details').innerHTML='<dl>'+['Parent','Child','Intake language','Specialist language','Specialist gender','Original discipline'].map((s,i)=>'<div><dt>'+s+'</dt><dd>'+[link(c[0],'Parent of '+c[1]),link(c[1],'Child of '+c[0])+' · Age '+ageByIntake[id],c[2],c[3],c[4],disciplines[c[5]]][i]+'</dd></div>').join('')+'</dl><div class="original"><b>Original match</b><div>'+c[6].map(i=>specialist(roster[i])).join(' &nbsp; · &nbsp; ')+'</div></div>'
  $('setup').hidden=false
  Array.from($('discipline').options).slice(1).forEach((o,i)=>o.textContent=disciplines[i]+(i===c[5]?' (original)':''))
 }
 disciplines.forEach((s,i)=>$('discipline').add(new Option(s,i)))
-function conflicts(p){let r=[];if(p.language!=='Both'&&p.language!==c[3]&&c[3]!=='No preference')r.push('language ('+c[3]+')');if(c[4]!=='No preference'&&p.gender!==c[4])r.push('gender ('+c[4]+')');return r}
+function conflicts(p){
+ const r=[]
+ if(!p.bands.includes(bandByIntake[key]))r.push(['Age group','Child is '+ageByIntake[key]+'. Specialist supports ages '+p.bands.join(' and ')+'.'])
+ if(p.nextDays==null||p.nextDays>demoWindowDays)r.push(['Availability',p.nextDays==null?'No known discovery slot within '+demoWindowDays+' days.':'Next discovery slot is in '+p.nextDays+' days, outside the '+demoWindowDays+'-day window.'])
+ if(p.language!=='Both'&&p.language!==c[3]&&c[3]!=='No preference')r.push(['Language','Family requested '+c[3]+'. Specialist speaks '+language(p)+'.'])
+ if(c[4]!=='No preference'&&p.gender!==c[4])r.push(['Gender','Family requested a '+c[4].toLowerCase()+' specialist. Specialist is '+p.gender.toLowerCase()+'.'])
+ return r
+}
 function pool(){return roster.filter(p=>p.active===true && p.d===d)}
 function matches(){
  const active=pool()
@@ -93,7 +110,7 @@ function refresh(){
   info.hidden=!p;info.innerHTML=p?specialist(p):''
   const r=p?conflicts(p):[]
   warn.hidden=!r.length
-  warn.textContent=r.length?p.name+' conflicts with preferred '+r.join(' and ')+'. You can still include this specialist.':''
+  warn.innerHTML=r.length?'<strong>Outside the matching criteria</strong><ul>'+r.map(([label,reason])=>'<li><b>'+label+'</b> — '+reason+'</li>').join('')+'</ul>You can still include this specialist.':''
  })
  const manual=selected.filter(id=>id!==null)
  const pending=manual.some(id=>!active.some(p=>p.i===id))
