@@ -9,6 +9,7 @@
 .mode input{accent-color:#00766c;vertical-align:-1px;margin:0 5px 0 0}
 .slot select,.slot .warn,.slot .info{grid-column:2;margin:0;min-width:0}
 @media(max-width:590px){.slot{display:flex;align-items:stretch;flex-direction:column}.mode label{flex:auto;padding:7px 4px;text-align:center;font-size:13px}.slot .warn{flex-basis:auto}}
+#results h3{font-size:14px;color:#00665d;margin:18px 0 6px}#results ul{padding:12px 16px;padding-inline-start:34px;background:#f2f8f7;border-radius:8px;margin:6px 0}#results li::marker{color:#00766c}#results [lang=ar]{font:17px/1.7 Tahoma,Arial,sans-serif}.points>div{margin-top:12px;border-inline-start:3px solid #c6e6df;padding-inline-start:13px}.points p{margin:2px 0;color:#385568}#results article{margin-top:22px;padding-top:20px}
 </style>
 <header><nav><svg width="29" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#7fe2c6" d="M14 27Q-1 26 1 10Q16 10 14 27M16 21Q14 4 29 3Q31 19 16 21"/></svg><strong>numuw</strong><span>Clinical Admin</span><small>Demo · Fictional data</small></nav></header>
 <main><h1>Forced match</h1><p class="muted">Preview a new match without changing the family's current match.</p>
@@ -100,17 +101,86 @@ function refresh(){
  $('count').textContent=(3-manual.length)+' AI · '+manual.length+' manual'
  $('summary').textContent=pending?'Select a specialist for each manual slot.':c[2]+' rationales · Preview only'
 }
+// Fictional examples. Keep the two rationale outputs in the same shape as the app.
+const topics={
+ 9001:[
+  ['تغيّر الروتين','ذكرتِ أن طفلك يجد صعوبة في الانتقال من اللعب إلى نشاط آخر عندما تتغيّر الخطة.'],
+  ['التعبير عن الاحتياجات','عندما يتغيّر الروتين، قد يصعب على طفلك أن يوضّح لكِ ما يحتاج إليه.'],
+  ['طلب وقت إضافي','تريدين أن يتمكّن طفلك من إخباركِ بأنه يحتاج إلى مزيد من الوقت قبل الانتقال.']],
+ 9002:[
+  ['Joining a group','You described how your child wants to join other children but finds it hard to start.'],
+  ['Sharing feelings','You want your child to be able to tell you how it feels to take part in group activities.']],
+ 9003:[
+  ['طلب المساعدة أثناء اللعب','ذكرتِ أن طفلك يتوقف عن اللعب عندما يحتاج إلى مساعدة ويصعب عليه طلبها.'],
+  ['مواصلة اللعب','تريدين أن يتمكّن طفلك من توضيح ما يحتاج إليه حتى يواصل اللعب معكِ.']]
+}
+const methods=[
+ ['يركّز تحليل السلوك على ما يحدث قبل هذه اللحظة وبعدها لتحديد خطوة يمكن تكرارها.','يساعد تحليل السلوك على تقسيم هذه المهارة إلى خطوات قصيرة وتعزيز المحاولات.','يمكن تجربة إشارة ثابتة ضمن الروتين لمعرفة ما يساعد طفلك.'],
+ ['يساعد علم النفس الإكلينيكي على فهم مشاعر طفلك في هذا الموقف.','يمكن للأخصائي النفسي استكشاف ما يساعد طفلك على التعبير براحة أكبر.','يمكن للأخصائي النفسي مساعدة طفلك على التعرّف إلى شعوره والتعبير عنه.'],
+ ['يساعد اختصاص النطق واللغة على اختيار كلمة أو إشارة مناسبة لهذا الموقف.','يمكن لأخصائي النطق واللغة تدريب طفلك على عبارات قصيرة يستخدمها معكِ.','يمكن تجربة عبارة بسيطة مثل «دقيقة أخرى» أثناء اللعب.']
+]
+const englishMethods=[
+ ['A behavior analyst can break joining in into small steps and notice which cues help.','Behavior analysis can identify everyday opportunities to practise naming a feeling.'],
+ ['A clinical psychologist can explore how your child feels before approaching the group.','A psychologist can use play to help your child connect feelings with words.'],
+ ['A speech-language pathologist can practise short opening phrases with your child.','Speech and language sessions can build a vocabulary for sharing feelings during play.']
+]
+// Each sample specialist has three distinct areas to show on the card and explain on the profile.
+const examples={
+ 0:[['Visual routines','Picture sequences','Preparing for transitions'],['تنظيم الروتين بالصور','ترتيب الخطوات بصريًا','التهيئة للانتقال بين الأنشطة'],['build a simple visual routine','show what happens next with pictures','signal an upcoming change'],['تنظيم الروتين اليومي','استخدام صور للخطوات','التمهيد للتغييرات']],
+ 1:[['Positive reinforcement','Recognising small attempts','Practising new habits'],['التعزيز الإيجابي','ملاحظة المحاولات الصغيرة','تثبيت العادات الجديدة'],['recognise a new skill','respond to a small attempt','repeat a successful step'],['تعزيز المهارات الجديدة','تشجيع المحاولات البسيطة','تكرار الخطوات الناجحة']],
+ 2:[['Parent coaching','Practice at home','Tracking daily progress'],['تدريب الوالدين','تطبيق المهارات في المنزل','متابعة التقدّم اليومي'],['coach you through an example','plan a home activity','notice what changes over time'],['تدريب الأسرة','اختيار نشاط منزلي','متابعة التغيّر مع الوقت']],
+ 4:[['Emotional regulation','Spotting early cues','Finding a pause'],['تنظيم المشاعر','تمييز الإشارات المبكرة','التدرّب على التوقّف قليلًا'],['recognise a feeling','notice early signs of discomfort','practise a short pause'],['فهم المشاعر','ملاحظة علامات الانزعاج','تجربة استراحة قصيرة']],
+ 5:[['Play-based support','Pretend play','Expressing feelings through stories'],['الدعم باللعب','تجربة الأدوار بالدمى','التعبير من خلال القصص'],['explore feelings through play','rehearse a situation with toys','use a story to open a conversation'],['استكشاف المشاعر باللعب','تمثيل الموقف بالدمى','فتح حوار من خلال قصة']],
+ 6:[['Social confidence','Taking turns with peers','Starting a conversation'],['بناء الثقة الاجتماعية','تبادل الأدوار مع الآخرين','بدء حوار قصير'],['build confidence with others','rehearse taking turns','practise how to start a conversation'],['تنمية الثقة مع الآخرين','تجربة تبادل الأدوار','التدرّب على بدء الحديث']],
+ 7:[['Coping skills','Naming difficult moments','Planning a next step'],['مهارات التكيّف','وصف المواقف الصعبة','اختيار الخطوة التالية'],['explore ways to cope','describe a difficult moment','choose what to try next'],['تجربة طرق للتكيّف','وصف موقف صعب','اختيار ما يمكن تجربته لاحقًا']],
+ 8:[['Functional communication','Requests with gestures','Everyday choices'],['التواصل الوظيفي','الطلب بالإشارة','التعبير عن الاختيارات'],['communicate a need','pair a gesture with a word','express a choice'],['توضيح الاحتياجات','ربط الإشارة بالكلمة','التعبير عن الاختيار']],
+ 9:[['Language development','Building short phrases','Learning words in context'],['تنمية اللغة','تكوين عبارات قصيرة','تعلّم الكلمات في سياقها'],['expand everyday vocabulary','combine words in short phrases','model a word in a familiar situation'],['توسيع المفردات اليومية','جمع كلمتين في عبارة','استخدام كلمة في موقف مألوف']],
+ 11:[['Expressive language','Putting thoughts into words','Practising a request'],['تنمية اللغة التعبيرية','صياغة الفكرة بالكلمات','التدرّب على صيغة الطلب'],['develop expressive language','put an idea into words','practise a simple request'],['تطوير التعبير اللغوي','تحويل الفكرة إلى كلمات','تجربة طلب بسيط']]
+}
+function sampleOutput(people){
+ const ar=c[2]==='Arabic'
+ const discipline={points:topics[key].map(([title,text],i)=>({title,detail:text+' '+(ar?methods:englishMethods)[d][i]}))}
+ const rationales=people.map(p=>{
+  const [en,arabic,actions,steps]=examples[p.i]
+  const points=(ar?steps:actions).map((action,i)=>{
+   const title=ar?action:action[0].toUpperCase()+action.slice(1)
+   const detail=ar?[
+    'عندما يصعب على طفلك '+c[7]+'، يمكن الاستفادة من الخبرة في مجال '+p.ar+' لاختيار خطوة تناسبه.',
+    'يمكنكِ مع طفلك تجربة '+action+' في موقف مألوف مثل '+(key==='9001'?'انتهاء وقت اللعب.':'توقّف لعبة يحتاج فيها إلى مساعدتكِ.'),
+    'يمكنكِ مناقشة '+action+' مع الأخصائي لمعرفة ما يناسب طفلك أثناء اللعب.'
+   ][i]:[
+    'Experience in '+p.skill+' can help your child find a way to share feelings when joining a group.',
+    'Your child can '+action+' while practising how to join an activity with other children.',
+    'You can work together to '+action+' when your child wants to talk about a group activity.'
+   ][i]
+   return {title,detail}
+  })
+  return {specialist_id:String(6201+p.i),card_bullets:ar?arabic:en,points}
+ })
+ return {discipline,match:{rationales}}
+}
+const pointText=points=>points.map(x=>x.title+'\n'+x.detail).join('\n\n')
+function exportRows(people,output){
+ return [['AI intake ID',key],['Discipline',disciplines[d]],['Discipline rationale',pointText(output.discipline.points)],[],['Specialist name','User ID','Shortlist card bullets','Specialist profile points'],...people.map(p=>{
+  const r=output.match.rationales.find(x=>x.specialist_id===String(6201+p.i))
+  return [names[p.i],r.specialist_id,r.card_bullets.map(x=>'• '+x).join('\n'),pointText(r.points)]
+ })]
+}
 $('generate').onclick=()=>{
  refresh()
  if($('generate').disabled){clearOutput();return}
- const ar=c[2]==='Arabic', concern=c[7], people=matches(), out=$('results')
- const why=ar?['يساعد تحليل السلوك على فهم المواقف التي يصعب فيها على طفلك ','يركّز علم النفس الإكلينيكي على المشاعر التي قد تجعل من الصعب على طفلك ','يساعد علاج النطق واللغة طفلك على تطوير مهارات التواصل اللازمة من أجل '][d]+concern+'.':['Behaviour analysis can identify what makes it harder for your child to practise ','Clinical psychology can help your child build confidence in ','Speech and language therapy can help your child find the words for '][d]+concern+'.'
- const rationale=p=>ar?'الخبرة في '+p.ar+' تساعد على دعم طفلك في '+concern+'.':'Experience in '+p.skill+' can support your child in '+concern+'.'
- snapshot=people.length?[[ 'AI intake ID',key],['Discipline',disciplines[d]],['Discipline rationale',why],[],['Specialist name','User ID','Match rationale'],...people.map(p=>[names[p.i],String(6201+p.i),rationale(p)])]:null
- const para=s=>'<p lang="'+(ar?'ar':'en')+'" dir="'+(ar?'rtl':'ltr')+'">'+s+'</p>'
- out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>'+disciplines[d]+'</b>'+para(why)+'</article>'+people.map((p,i)=>'<article><div class="line"><div><span class="num">'+p.slot+'</span>'+specialist(p)+'</div><span class="badge">'+(selected.includes(p.i)?'Manual':'AI choice')+'</span></div>'+para(rationale(p))+'</article>').join(''):'<p>No specialists meet both preferences. Choose a specialist manually or choose another discipline.</p>')
+ const people=matches(),out=$('results'), ar=c[2]==='Arabic'
+ const output=sampleOutput(people)
+ snapshot=people.length?exportRows(people,output):null
+ const attrs=ar?'lang="ar" dir="rtl"':'lang="en" dir="ltr"'
+ const points=items=>'<div class="points" '+attrs+'>'+items.map(x=>'<div><strong>'+x.title+'</strong><p>'+x.detail+'</p></div>').join('')+'</div>'
+ const cards=people.map(p=>{
+  const r=output.match.rationales.find(x=>x.specialist_id===String(6201+p.i))
+  return '<article><div class="line"><div><span class="num">'+p.slot+'</span>'+specialist(p)+'</div><span class="badge">'+(selected.includes(p.i)?'Manual':'AI choice')+'</span></div><h3>Shortlist card</h3><ul '+attrs+'>'+r.card_bullets.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Specialist profile</h3>'+points(r.points)+'</article>'
+ }).join('')
+ out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>Discipline rationale · '+disciplines[d]+'</b>'+points(output.discipline.points)+'</article>'+cards:'<p>No specialists meet both preferences. Choose a specialist manually or choose another discipline.</p>')
  if(snapshot)$('export').onclick=download
- out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({block:'nearest'})
+ out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({block:'start'})
 }
 loadCase('9001')
 // Minimal, uncompressed ZIP for an offline Office Open XML workbook.
@@ -130,14 +200,14 @@ function archive(files){
 function workbook(rows){
  const ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships'
  const refs=items=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+items.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
- const sheet=rows.map((r,i)=>'<row r="'+(i+1)+'" ht="'+(i===2||i>=5?62:24)+'" customHeight="1">'+r.map((v,j)=>'<c r="'+'ABC'[j]+(i+1)+'" t="inlineStr" s="'+(i===4||i<3&&j===0?1:2)+'"><is><t>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</t></is></c>').join('')+'</row>').join('')
+ const sheet=rows.map((r,i)=>'<row r="'+(i+1)+'" ht="'+(i===2?196:i>=5?254:26)+'" customHeight="1">'+r.map((v,j)=>'<c r="'+'ABCD'[j]+(i+1)+'" t="inlineStr" s="'+(i===4||i<3&&j===0?1:2)+'"><is><t>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</t></is></c>').join('')+'</row>').join('')
  return archive({
  '[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+['workbook','styles','worksheets/sheet1'].map((x,i)=>'<Override PartName="/xl/'+x+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+['sheet.main','styles','worksheet'][i]+'+xml"/>').join('')+'</Types>',
  '_rels/.rels':refs([['officeDocument','xl/workbook.xml']]),
  'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="Forced match" sheetId="1" r:id="rId1"/></sheets></workbook>',
  'xl/_rels/workbook.xml.rels':refs([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
- 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF00665D"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3">'+[0,1,0].map(i=>'<xf fontId="'+i+'" fillId="0" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
- 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="58" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData><mergeCells count="2"><mergeCell ref="B2:C2"/><mergeCell ref="B3:C3"/></mergeCells></worksheet>'
+ 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF00665D"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3">'+[0,1,0].map(i=>'<xf fontId="'+i+'" fillId="0" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="36" customWidth="1"/><col min="4" max="4" width="68" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData><mergeCells count="2"><mergeCell ref="B2:D2"/><mergeCell ref="B3:D3"/></mergeCells></worksheet>'
  })
 }
 function download(){
