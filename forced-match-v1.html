@@ -28,7 +28,7 @@ const cases={
 }
 const names=['Rana Amin','Dina Sami','Yazan Nour','Oliver Gray','Salma Adel','Mona Zaid','Sami Jalal','Nina Wells','Aya Omar','Farah Nabil','Evan Reed','Fadi Tarek']
 const activeIds=new Set([6201,6202,6203,6205,6206,6207,6208,6209,6210,6212])
-const roster=names.map((n,i)=>({i,active:activeIds.has(6201+i),name:n+' ('+(6201+i)+')',d:Math.floor(i/4),gender:[2,3,6,10,11].includes(i)?'Male':'Female',language:['Both','Arabic','Arabic','English','Both','Arabic','English','English','Arabic','Both','English','Both'][i],skill:['visual routines','positive reinforcement','parent coaching','everyday behaviour strategies','emotional regulation','play-based support','social confidence','coping skills','functional communication','language development','social communication','expressive language'][i],ar:['الروتين المصوّر','التعزيز الإيجابي','تدريب الوالدين','استراتيجيات السلوك اليومي','تنظيم المشاعر','الدعم باللعب','الثقة في المواقف الاجتماعية','مهارات التكيّف','التواصل الوظيفي','تنمية اللغة','التواصل الاجتماعي','اللغة التعبيرية'][i]}))
+const roster=names.map((n,i)=>({i,matchId:String(501+i),userId:String(6201+i),active:activeIds.has(6201+i),name:n+' ('+(6201+i)+')',d:Math.floor(i/4),gender:[2,3,6,10,11].includes(i)?'Male':'Female',language:['Both','Arabic','Arabic','English','Both','Arabic','English','English','Arabic','Both','English','Both'][i],skill:['visual routines','positive reinforcement','parent coaching','everyday behaviour strategies','emotional regulation','play-based support','social confidence','coping skills','functional communication','language development','social communication','expressive language'][i],ar:['الروتين المصوّر','التعزيز الإيجابي','تدريب الوالدين','استراتيجيات السلوك اليومي','تنظيم المشاعر','الدعم باللعب','الثقة في المواقف الاجتماعية','مهارات التكيّف','التواصل الوظيفي','تنمية اللغة','التواصل الاجتماعي','اللغة التعبيرية'][i]}))
 let c,key,d,selected=[],snapshot
 const link=(name,desc)=>'<button class="link" type="button" onclick="show(this,\''+desc+'\')">'+name+'</button>'
 function show(btn,desc){$('who').textContent=btn.textContent;$('bio').textContent=desc+' · Sample record';$('profile').showModal()}
@@ -155,15 +155,15 @@ function sampleOutput(people){
    ][i]
    return {title,detail}
   })
-  return {specialist_id:String(6201+p.i),card_bullets:ar?arabic:en,points}
+  return {specialist_id:p.matchId,card_bullets:ar?arabic:en,points}
  })
  return {discipline,match:{rationales}}
 }
 const pointText=points=>points.map(x=>x.title+'\n'+x.detail).join('\n\n')
 function exportRows(people,output){
- return [['AI intake ID',key],['Discipline',disciplines[d]],['Discipline rationale',pointText(output.discipline.points)],[],['Specialist name','User ID','Shortlist card bullets','Specialist profile points'],...people.map(p=>{
-  const r=output.match.rationales.find(x=>x.specialist_id===String(6201+p.i))
-  return [names[p.i],r.specialist_id,r.card_bullets.map(x=>'• '+x).join('\n'),pointText(r.points)]
+ return [['AI intake ID',key],['Intake language',c[2]],['Discipline',disciplines[d]],['Discipline rationale',pointText(output.discipline.points)],[],['Slot','Specialist name','User ID','Shortlist card bullets','Specialist profile points'],...people.map(p=>{
+  const r=output.match.rationales.find(x=>x.specialist_id===p.matchId)
+  return [String(p.slot),names[p.i],p.userId,r.card_bullets.map(x=>'• '+x).join('\n'),pointText(r.points)]
  })]
 }
 $('generate').onclick=()=>{
@@ -175,7 +175,7 @@ $('generate').onclick=()=>{
  const attrs=ar?'lang="ar" dir="rtl"':'lang="en" dir="ltr"'
  const points=items=>'<div class="points" '+attrs+'>'+items.map(x=>'<div><strong>'+x.title+'</strong><p>'+x.detail+'</p></div>').join('')+'</div>'
  const cards=people.map(p=>{
-  const r=output.match.rationales.find(x=>x.specialist_id===String(6201+p.i))
+  const r=output.match.rationales.find(x=>x.specialist_id===p.matchId)
   return '<article><div class="line"><div><span class="num">'+p.slot+'</span>'+specialist(p)+'</div><span class="badge">'+(selected.includes(p.i)?'Manual':'AI choice')+'</span></div><h3>Shortlist card</h3><ul '+attrs+'>'+r.card_bullets.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Specialist profile</h3>'+points(r.points)+'</article>'
  }).join('')
  out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>Discipline rationale · '+disciplines[d]+'</b>'+points(output.discipline.points)+'</article>'+cards:'<p>No specialists meet both preferences. Choose a specialist manually or choose another discipline.</p>')
@@ -200,14 +200,14 @@ function archive(files){
 function workbook(rows){
  const ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships'
  const refs=items=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+items.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
- const sheet=rows.map((r,i)=>'<row r="'+(i+1)+'" ht="'+(i===2?196:i>=5?254:26)+'" customHeight="1">'+r.map((v,j)=>'<c r="'+'ABCD'[j]+(i+1)+'" t="inlineStr" s="'+(i===4||i<3&&j===0?1:2)+'"><is><t>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</t></is></c>').join('')+'</row>').join('')
+ const sheet=rows.map((r,i)=>'<row r="'+(i+1)+'" ht="'+(i===3?Math.min(405,24*r[1].split('\n').length+16):i>=6?Math.min(405,34*r[4].split('\n').length+12):26)+'" customHeight="1">'+r.map((v,j)=>'<c r="'+'ABCDE'[j]+(i+1)+'" t="inlineStr" s="'+(i===5||i<4&&j===0?1:(c[2]==="Arabic"&&(i===3&&j===1||i>=6&&j>=3)?3:2))+'"><is><t>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</t></is></c>').join('')+'</row>').join('')
  return archive({
  '[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+['workbook','styles','worksheets/sheet1'].map((x,i)=>'<Override PartName="/xl/'+x+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+['sheet.main','styles','worksheet'][i]+'+xml"/>').join('')+'</Types>',
  '_rels/.rels':refs([['officeDocument','xl/workbook.xml']]),
  'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="Forced match" sheetId="1" r:id="rId1"/></sheets></workbook>',
  'xl/_rels/workbook.xml.rels':refs([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
- 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF00665D"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3">'+[0,1,0].map(i=>'<xf fontId="'+i+'" fillId="0" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
- 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="36" customWidth="1"/><col min="4" max="4" width="68" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData><mergeCells count="2"><mergeCell ref="B2:D2"/><mergeCell ref="B3:D3"/></mergeCells></worksheet>'
+ 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF00665D"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4">'+[0,1,0,0].map((i,k)=>'<xf fontId="'+i+'" fillId="0" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"'+(k===3?' readingOrder="2" horizontal="right"':'')+'/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="15" customWidth="1"/><col min="4" max="4" width="36" customWidth="1"/><col min="5" max="5" width="72" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData><mergeCells count="2"><mergeCell ref="B3:E3"/><mergeCell ref="B4:E4"/></mergeCells></worksheet>'
  })
 }
 function download(){
