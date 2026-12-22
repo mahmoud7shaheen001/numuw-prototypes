@@ -7,7 +7,7 @@
 <main><h1>Forced match</h1><p class="muted">Preview a new match without changing the family's current match.</p>
 <section><form id="lookup"><label class="title" for="id">Agent session ID</label><div class="row"><div class="search"><input type="text" inputmode="numeric" id="id" placeholder="Enter intake ID" autocomplete="off"><button>Load intake</button></div><div class="row samples"><small>Try</small><button type="button" class="link" onclick="loadCase('9001')">9001 · Arabic</button><button type="button" class="link" onclick="loadCase('9002')">9002 · English</button><button type="button" class="link" onclick="loadCase('9003')">9003 · Arabic</button></div></div></form><div id="error" role="alert"></div><div id="details"></div></section>
 <section id="setup" hidden><label for="discipline" class="title">Match discipline</label><select id="discipline"><option value="">Choose a discipline</option></select>
-<div id="picker" hidden><div class="line"><b>Force include specialists <small>· Optional</small></b><span class="badge" id="count"></span></div><small>Choose up to three. Ranking fills the remaining places using the family's preferences.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
+<div id="picker" hidden><div class="line"><b>Force include specialists <small>· Optional</small></b><span class="badge" id="count"></span></div><small>Only active specialists are shown. Ranking fills the remaining places using the family's preferences.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
 <section hidden id="results" tabindex="-1"></section>
 <dialog id="profile"><div class="line"><h2 id="who"></h2><button onclick="$('profile').close()">Close</button></div><p id="bio"></p></dialog>
 </main>
@@ -19,7 +19,8 @@ const cases={
 9003:['Hala Zaki (7103)','Sami (8103)','Arabic','Arabic and English','Male',2,[11],'طلب المساعدة أثناء اللعب']
 }
 const names=['Rana Amin','Dina Sami','Yazan Nour','Oliver Gray','Salma Adel','Mona Zaid','Sami Jalal','Nina Wells','Aya Omar','Farah Nabil','Evan Reed','Fadi Tarek']
-const roster=names.map((n,i)=>({i,name:n+' ('+(6201+i)+')',d:Math.floor(i/4),gender:[2,3,6,10,11].includes(i)?'Male':'Female',language:['Both','Arabic','Arabic','English','Both','Arabic','English','English','Arabic','Both','English','Both'][i],skill:['visual routines','positive reinforcement','parent coaching','everyday behaviour strategies','emotional regulation','play-based support','social confidence','coping skills','functional communication','language development','social communication','expressive language'][i],ar:['الروتين المصوّر','التعزيز الإيجابي','تدريب الوالدين','استراتيجيات السلوك اليومي','تنظيم المشاعر','الدعم باللعب','الثقة في المواقف الاجتماعية','مهارات التكيّف','التواصل الوظيفي','تنمية اللغة','التواصل الاجتماعي','اللغة التعبيرية'][i]}))
+const activeIds=new Set([6201,6202,6203,6205,6206,6207,6208,6209,6210,6212])
+const roster=names.map((n,i)=>({i,active:activeIds.has(6201+i),name:n+' ('+(6201+i)+')',d:Math.floor(i/4),gender:[2,3,6,10,11].includes(i)?'Male':'Female',language:['Both','Arabic','Arabic','English','Both','Arabic','English','English','Arabic','Both','English','Both'][i],skill:['visual routines','positive reinforcement','parent coaching','everyday behaviour strategies','emotional regulation','play-based support','social confidence','coping skills','functional communication','language development','social communication','expressive language'][i],ar:['الروتين المصوّر','التعزيز الإيجابي','تدريب الوالدين','استراتيجيات السلوك اليومي','تنظيم المشاعر','الدعم باللعب','الثقة في المواقف الاجتماعية','مهارات التكيّف','التواصل الوظيفي','تنمية اللغة','التواصل الاجتماعي','اللغة التعبيرية'][i]}))
 let c,key,d,selected=[],snapshot
 const link=(name,desc)=>'<button class="link" type="button" onclick="show(this,\''+desc+'\')">'+name+'</button>'
 function show(btn,desc){$('who').textContent=btn.textContent;$('bio').textContent=desc+' · Sample record';$('profile').showModal()}
@@ -39,8 +40,13 @@ function loadCase(id){
 }
 disciplines.forEach((s,i)=>$('discipline').add(new Option(s,i)))
 function conflicts(p){let r=[];if(p.language!=='Both'&&p.language!==c[3]&&c[3]!=='No preference')r.push('language ('+c[3]+')');if(c[4]!=='No preference'&&p.gender!==c[4])r.push('gender ('+c[4]+')');return r}
-function pool(){return roster.filter(p=>p.d===d)}
-function matches(){return [...selected.map(i=>roster[i]),...pool().filter(p=>!selected.includes(p.i)&&!conflicts(p).length)].slice(0,3)}
+function pool(){return roster.filter(p=>p.active===true && p.d===d)}
+function matches(){
+ const active=pool()
+ const forced=selected.map(i=>active.find(p=>p.i===i)).filter(Boolean)
+ const ranked=active.filter(p=>!selected.includes(p.i)&&!conflicts(p).length)
+ return [...forced,...ranked].slice(0,3)
+}
 $('discipline').onchange=function(){
  clearOutput();selected=[];$('picker').hidden=this.value==='';if(this.value==='')return;d=+this.value
  $('list').innerHTML=pool().map(p=>'<div class="person">'+specialist(p)+'<small>'+p.gender+' · '+language(p)+'</small><label><input type="checkbox" aria-label="Include '+p.name+'" value="'+p.i+'">Include</label><div hidden class="warn" role="alert"></div></div>').join('')
