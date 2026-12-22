@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forced match · Numuw Admin demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#173447;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#163447;color:white}main,nav{width:min(850px,94%);margin:auto}nav,.row,.line,.person{display:flex;align-items:center;gap:12px}nav{height:56px}nav strong{font: bold 23px Avenir,sans-serif;letter-spacing:-1px}nav span{border-left:1px solid #708490;padding-left:14px;font-size:14px}nav small{margin-left:auto;color:#a4ecda}h1{font:700 30px/1.2 Avenir,sans-serif;letter-spacing:-.8px;margin:24px 0 4px}h2{font-size:18px;margin:0}p{margin:5px 0}small,.muted,dt{color:#506879;font-size:13px}section,dialog{border:1px solid #d7e2e6;border-radius:13px;background:white;padding:20px 24px;margin:16px 0;box-shadow:0 2px 4px #15374706}main{padding-bottom:60px}button,input,select{font:inherit;color:inherit}button,select,input[type=checkbox]{cursor:pointer}button,select,input[type=text]{border:1px solid #b5c9cf;border-radius:7px;background:white;padding:9px 14px;font-weight:550}button:hover{background:#edf8f6}button.primary{background:#00766c;border-color:#00766c;color:white}button.primary:hover{background:#005b53}button:disabled{opacity:.5;cursor:default}button.link{padding:0;border:0;color:#006b66;background:none;text-align:left;text-decoration:underline;text-decoration-color:#8ec7c2;text-underline-offset:3px}button.link:hover{text-decoration-color:currentColor}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #46b8ac;outline-offset:2px}.row{flex-wrap:wrap}.line{justify-content:space-between;flex-wrap:wrap}.search{flex:1;display:flex;gap:8px;min-width:235px}.search input{width:80px;flex:1;font-variant-numeric:tabular-nums}.samples{gap:10px;font-size:13px}label.title{display:block;font-weight:650;margin-bottom:8px}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 18px;margin:18px 0 0;padding:16px 0 0;border-top:1px solid #dfebef}dd{margin:3px 0 0;font-weight:550}dt{font-size:13px}.original{margin:16px 0 0;padding:12px 15px;background:#f1f6f8;border-radius:8px;font-size:14px}.original b{margin-right:10px}.original div{margin-top:4px}select{width:100%;font-weight:450;margin-bottom:18px}#list{margin:12px 0 16px}.person{padding:11px 4px;border-top:1px solid #e0e9ee;flex-wrap:wrap;gap:6px 10px}.person:has(:checked){background:#eefaf7}.person label{margin-left:auto;display:flex;align-items:center;gap:7px;cursor:pointer;padding:3px 6px;font-size:14px}input[type=checkbox]{width:18px;height:18px;accent-color:#00766c;margin:0}.warn{color:#8a4704;background:#fff3db;padding:7px 10px;border-radius:5px;font-size:14px;flex-basis:100%}.badge{color:#00665d;background:#def5ef;border-radius:6px;font-size:12px;padding:4px 8px}#results{border-top:4px solid #008679;scroll-margin:16px}article{border-top:1px solid #d7e2e6;margin-top:16px;padding-top:14px}article p{margin-top:9px}article p[dir=rtl]{font:18px/1.7 Tahoma,sans-serif}.num{font-weight:700;color:#00766c;margin-right:10px}dialog{margin:auto;width:min(390px,95%);color:inherit}dialog::backdrop{background:#12364566}#error{color:#a4321e}.foot{border-top:1px solid #d7e2e6;padding-top:16px}.foot button{min-width:150px} [hidden]{display:none!important}
+@media(max-width:650px){section{padding:16px}dl{grid-template-columns:1fr 1fr}.samples{width:100%}.person small{order:2;width:100%}.foot button{width:100%}nav span{font-size:12px}h1{font-size:26px}.person{font-size:14px}.warn{order:3}}
+</style>
+<header><nav><svg width="29" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#7fe2c6" d="M14 27Q-1 26 1 10Q16 10 14 27M16 21Q14 4 29 3Q31 19 16 21"/></svg><strong>numuw</strong><span>Clinical Admin</span><small>Demo · Fictional data</small></nav></header>
+<main><h1>Forced match</h1><p class="muted">Preview a new match without changing the family's current match.</p>
+<section><form id="lookup"><label class="title" for="id">Agent session ID</label><div class="row"><div class="search"><input type="text" inputmode="numeric" id="id" placeholder="Enter intake ID" autocomplete="off"><button>Load intake</button></div><div class="row samples"><small>Try</small><button type="button" class="link" onclick="loadCase('9001')">9001 · Arabic</button><button type="button" class="link" onclick="loadCase('9002')">9002 · English</button><button type="button" class="link" onclick="loadCase('9003')">9003 · Arabic</button></div></div></form><div id="error" role="alert"></div><div id="details"></div></section>
+<section id="setup" hidden><label for="discipline" class="title">Match discipline</label><select id="discipline"><option value="">Choose a discipline</option></select>
+<div id="picker" hidden><div class="line"><b>Force include specialists <small>· Optional</small></b><span class="badge" id="count"></span></div><small>Choose up to three. Ranking fills the remaining places using the family's preferences.</small><div id="list"></div><div class="line foot"><span id="summary" class="muted" aria-live="polite"></span><button class="primary" id="generate">Generate match</button></div></div></section>
+<section hidden id="results" tabindex="-1"></section>
+<dialog id="profile"><div class="line"><h2 id="who"></h2><button onclick="$('profile').close()">Close</button></div><p id="bio"></p></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id), disciplines=['Behavior Analyst','Clinical Psychologist','Speech-Language Pathologist']
+const cases={
+9001:['Maha Ali (7101)','Omar (8101)','Arabic','Arabic','Female',0,[0,1],'التعبير عن الاحتياجات عند تغيّر الروتين'],
+9002:['Adam Shah (7102)','Leila (8102)','English','English','No preference',1,[4,6,7],'expressing feelings when joining group activities'],
+9003:['Hala Zaki (7103)','Sami (8103)','Arabic','Arabic and English','Male',2,[11],'طلب المساعدة أثناء اللعب']
+}
+const names=['Rana Amin','Dina Sami','Yazan Nour','Oliver Gray','Salma Adel','Mona Zaid','Sami Jalal','Nina Wells','Aya Omar','Farah Nabil','Evan Reed','Fadi Tarek']
+const roster=names.map((n,i)=>({i,name:n+' ('+(6201+i)+')',d:Math.floor(i/4),gender:[2,3,6,10,11].includes(i)?'Male':'Female',language:['Both','Arabic','Arabic','English','Both','Arabic','English','English','Arabic','Both','English','Both'][i],skill:['visual routines','positive reinforcement','parent coaching','everyday behaviour strategies','emotional regulation','play-based support','social confidence','coping skills','functional communication','language development','social communication','expressive language'][i],ar:['الروتين المصوّر','التعزيز الإيجابي','تدريب الوالدين','استراتيجيات السلوك اليومي','تنظيم المشاعر','الدعم باللعب','الثقة في المواقف الاجتماعية','مهارات التكيّف','التواصل الوظيفي','تنمية اللغة','التواصل الاجتماعي','اللغة التعبيرية'][i]}))
+let c,key,d,selected=[],snapshot
+const link=(name,desc)=>'<button class="link" type="button" onclick="show(this,\''+desc+'\')">'+name+'</button>'
+function show(btn,desc){$('who').textContent=btn.textContent;$('bio').textContent=desc+' · Sample record';$('profile').showModal()}
+const specialist=p=>link(p.name,disciplines[p.d]+' · '+p.skill+' · '+language(p))
+function language(p){return p.language==='Both'?'Arabic and English':p.language}
+function clearOutput(){snapshot=null;$('results').hidden=true;$('results').innerHTML=''}
+function reset(){clearOutput();c=null;key=null;d=null;selected=[];$('setup').hidden=$('picker').hidden=true;$('details').innerHTML=$('error').textContent=$('list').innerHTML='';$('discipline').value=''}
+$('id').oninput=reset
+$('lookup').onsubmit=e=>{e.preventDefault();loadCase($('id').value.trim().replace(/^#/,''))}
+function loadCase(id){
+ reset();$('id').value=id
+ if(!Object.hasOwn(cases,id)){$('error').textContent='Intake not found. Choose one of the three sample IDs.';return}
+ key=id;c=cases[id]
+ $('details').innerHTML='<dl>'+['Parent','Child','Intake language','Specialist language','Specialist gender','Original discipline'].map((s,i)=>'<div><dt>'+s+'</dt><dd>'+[link(c[0],'Parent of '+c[1]),link(c[1],'Child of '+c[0]),c[2],c[3],c[4],disciplines[c[5]]][i]+'</dd></div>').join('')+'</dl><div class="original"><b>Original match</b><div>'+c[6].map(i=>specialist(roster[i])).join(' &nbsp; · &nbsp; ')+'</div></div>'
+ $('setup').hidden=false
+ Array.from($('discipline').options).slice(1).forEach((o,i)=>o.textContent=disciplines[i]+(i===c[5]?' (original)':''))
+}
+disciplines.forEach((s,i)=>$('discipline').add(new Option(s,i)))
+function conflicts(p){let r=[];if(p.language!=='Both'&&p.language!==c[3]&&c[3]!=='No preference')r.push('language ('+c[3]+')');if(c[4]!=='No preference'&&p.gender!==c[4])r.push('gender ('+c[4]+')');return r}
+function pool(){return roster.filter(p=>p.d===d)}
+function matches(){return [...selected.map(i=>roster[i]),...pool().filter(p=>!selected.includes(p.i)&&!conflicts(p).length)].slice(0,3)}
+$('discipline').onchange=function(){
+ clearOutput();selected=[];$('picker').hidden=this.value==='';if(this.value==='')return;d=+this.value
+ $('list').innerHTML=pool().map(p=>'<div class="person">'+specialist(p)+'<small>'+p.gender+' · '+language(p)+'</small><label><input type="checkbox" aria-label="Include '+p.name+'" value="'+p.i+'">Include</label><div hidden class="warn" role="alert"></div></div>').join('')
+ refresh()
+}
+$('list').onchange=e=>{let i=+e.target.value;selected=e.target.checked?[...selected,i]:selected.filter(n=>n!==i);clearOutput();refresh()}
+function refresh(){
+ $('count').textContent=selected.length+' of 3 selected'
+ document.querySelectorAll('#list input').forEach(el=>{let p=roster[+el.value],warn=el.closest('.person').lastElementChild,r=conflicts(p);el.disabled=!el.checked&&selected.length===3;warn.hidden=!el.checked||!r.length;warn.textContent=warn.hidden?'':p.name+' conflicts with preferred '+r.join(' and ')+'. You can still include this specialist.'})
+ let n=matches().length-selected.length
+ $('summary').textContent=selected.length+' selected + '+n+' ranked · '+c[2]+' rationales'
+}
+$('generate').onclick=()=>{
+ const ar=c[2]==='Arabic', concern=c[7], people=matches(), out=$('results')
+ const why=ar?['يساعد تحليل السلوك على فهم المواقف التي يصعب فيها على طفلك ','يركّز علم النفس الإكلينيكي على المشاعر التي قد تجعل من الصعب على طفلك ','يساعد علاج النطق واللغة طفلك على تطوير مهارات التواصل اللازمة من أجل '][d]+concern+'.':['Behaviour analysis can identify what makes it harder for your child to practise ','Clinical psychology can help your child build confidence in ','Speech and language therapy can help your child find the words for '][d]+concern+'.'
+ const rationale=p=>ar?'الخبرة في '+p.ar+' تساعد على دعم طفلك في '+concern+'.':'Experience in '+p.skill+' can support your child in '+concern+'.'
+ snapshot=people.length?[[ 'AI intake ID',key],['Discipline',disciplines[d]],['Discipline rationale',why],[],['Specialist name','User ID','Match rationale'],...people.map(p=>[names[p.i],String(6201+p.i),rationale(p)])]:null
+ const para=s=>'<p lang="'+(ar?'ar':'en')+'" dir="'+(ar?'rtl':'ltr')+'">'+s+'</p>'
+ out.innerHTML='<div class="line"><h2>Proposed match · #'+key+'</h2>'+(people.length?'<button class="primary" id="export">Export to Excel</button>':'')+'</div>'+(people.length?'<small>'+people.length+' of 3 places filled · '+c[2]+' · Preview only</small><article><b>'+disciplines[d]+'</b>'+para(why)+'</article>'+people.map((p,i)=>'<article><div class="line"><div><span class="num">'+(i+1)+'</span>'+specialist(p)+'</div><span class="badge">'+(selected.includes(p.i)?'Manually included':'Ranked')+'</span></div>'+para(rationale(p))+'</article>').join(''):'<p>No specialists meet both preferences. Include a specialist manually or choose another discipline.</p>')
+ if(snapshot)$('export').onclick=download
+ out.hidden=false;out.focus({preventScroll:true});out.scrollIntoView({block:'nearest'})
+}
+loadCase('9001')
+// Minimal, uncompressed ZIP for an offline Office Open XML workbook.
+function archive(files){
+ const enc=new TextEncoder(), out=[],central=[]
+ const le=(n,k=4)=>Array.from({length:k},(_,i)=>(n>>>(8*i))&255),short=n=>le(n,2)
+ for(const [path,str] of Object.entries(files)){
+ const name=enc.encode(path),data=enc.encode(str);let crc=-1
+ for(let b of data){crc^=b;for(let i=0;i<8;i++)crc=crc&1?(crc>>>1)^0xedb88320:crc>>>1}
+ let info=[...short(20),0,0,0,0,0,0,33,0,...le(~crc),...le(data.length),...le(data.length),...short(name.length),0,0]
+ central.push(...le(0x02014b50),...short(20),...info,...le(0),...le(0),...short(0),...le(out.length),...name)
+ out.push(...le(0x04034b50),...info,...name,...data)
+ }
+ let n=Object.keys(files).length
+ return new Uint8Array([...out,...central,...le(0x06054b50),...le(0),...short(n),...short(n),...le(central.length),...le(out.length),0,0])
+}
+function workbook(rows){
+ const ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships'
+ const refs=items=>'<Relationships xmlns="'+ns+'package/2006/relationships">'+items.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
+ const sheet=rows.map((r,i)=>'<row r="'+(i+1)+'" ht="'+(i===2||i>=5?62:24)+'" customHeight="1">'+r.map((v,j)=>'<c r="'+'ABC'[j]+(i+1)+'" t="inlineStr" s="'+(i===4||i<3&&j===0?1:2)+'"><is><t>'+v.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</t></is></c>').join('')+'</row>').join('')
+ return archive({
+ '[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+['workbook','styles','worksheets/sheet1'].map((x,i)=>'<Override PartName="/xl/'+x+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+['sheet.main','styles','worksheet'][i]+'+xml"/>').join('')+'</Types>',
+ '_rels/.rels':refs([['officeDocument','xl/workbook.xml']]),
+ 'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="Forced match" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':refs([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+ 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF00665D"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3">'+[0,1,0].map(i=>'<xf fontId="'+i+'" fillId="0" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="58" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData><mergeCells count="2"><mergeCell ref="B2:C2"/><mergeCell ref="B3:C3"/></mergeCells></worksheet>'
+ })
+}
+function download(){
+ if(!snapshot)return
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([workbook(snapshot)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download='forced-match-intake-'+key+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+</script></html>
